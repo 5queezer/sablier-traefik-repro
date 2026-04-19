@@ -1,0 +1,28 @@
+http:
+  middlewares:
+    whoami-sablier:
+      plugin:
+        sablier:
+          sablierUrl: http://sablier:10000
+          group: whoami
+          sessionDuration: 30s
+          dynamic:
+            displayName: whoami
+            refreshFrequency: 2s
+            showDetails: true
+            theme: ghost
+
+  routers:
+    whoami:
+      entryPoints:
+        - web
+      rule: Host(`whoami.localhost`)
+      middlewares:
+        - whoami-sablier
+      service: whoami
+
+  services:
+    whoami:
+      loadBalancer:
+        servers:
+          - url: http://whoami:80

@@ -1,0 +1,45 @@
+services:
+  traefik:
+    image: traefik:v3.5.3
+    container_name: repro-traefik
+    command:
+      - --configfile=/etc/traefik/traefik.yml
+    ports:
+      - "8080:80"
+      - "8090:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./traefik/dynamic.yml:/etc/traefik/dynamic.yml:ro
+      - traefik-plugins:/plugins-storage
+    depends_on:
+      - sablier
+    networks:
+      - proxy
+
+  sablier:
+    image: sablierapp/sablier:1.11.0
+    container_name: repro-sablier
+    command:
+      - start
+      - --provider.name=docker
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - proxy
+
+  whoami:
+    image: traefik/whoami:v1.10
+    container_name: repro-whoami
+    labels:
+      - sablier.enable=true
+      - sablier.group=whoami
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    name: repro-proxy
+
+volumes:
+  traefik-plugins:
