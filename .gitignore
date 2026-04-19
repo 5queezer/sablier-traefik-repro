@@ -1,0 +1,5 @@
+.DS_Store
+findings/*.log
+findings/tmp/
+.env
+.envrc
