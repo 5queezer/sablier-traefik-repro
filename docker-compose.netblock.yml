@@ -1,0 +1,4 @@
+services:
+  traefik:
+    extra_hosts:
+      - "plugins.traefik.io:127.0.0.1"
